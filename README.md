@@ -137,11 +137,3 @@ Submissions are evaluated using the Piston API.
 3. **Sequential Execution**: Tests are run sequentially with a `250ms` delay between cases to safeguard against rate-limiting from the Piston server.
 
 ---
-
-## 🤖 AI Mentor Prompt Details
-
-The AI mentor utilizes the `gemini-3-flash-preview` model configured to act as an expert coding coach (comparable to LeetCode premium mentors).
-It enforces strict rules:
-- **Socratic Method**: Guides user interactions using hints, key questions, and pattern suggestions.
-- **No Handouts**: It **never** outputs complete code solutions or redirects answers directly.
-- **Encourages Critical Thinking**: Explains complexity, reviews code snippets for logic errors, and guides step-by-step.
