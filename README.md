@@ -138,10 +138,14 @@ Submissions are evaluated using the Piston API.
 
 ---
 
-## 🤖 AI Mentor Prompt Details
+## ⚡ Setup & Development
 
-The AI mentor utilizes the `gemini-3-flash-preview` model configured to act as an expert coding coach (comparable to LeetCode premium mentors).
-It enforces strict rules:
-- **Socratic Method**: Guides user interactions using hints, key questions, and pattern suggestions.
-- **No Handouts**: It **never** outputs complete code solutions or redirects answers directly.
-- **Encourages Critical Thinking**: Explains complexity, reviews code snippets for logic errors, and guides step-by-step.
+1. **Install Dependencies**:
+   ```bash
+   npm install
+   ```
+
+2. **Run in Development Mode**:
+   ```bash
+   npx nodemon src/index.js
+   ```
