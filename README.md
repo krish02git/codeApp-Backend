@@ -136,6 +136,105 @@ Submissions are evaluated using the Piston API.
 2. **Whitespace Normalization**: To prevent issues with line endings or formatting, the sandbox compares outputs by stripping all whitespaces before matching `actualOutput === expectedOutput`.
 3. **Sequential Execution**: Tests are run sequentially with a `250ms` delay between cases to safeguard against rate-limiting from the Piston server.
 
+## 🐳 Piston Setup (Docker)
+
+Here are the essential commands you'll need during development to run Piston via Docker:
+
+### Daily Development Commands
+
+#### 1. Start Piston (if it's not running)
+```powershell
+# Navigate to piston directory
+cd C:\Users\user\piston
+
+# Start Piston
+docker-compose up -d api
+
+# Verify it's running
+docker ps
+```
+
+#### 2. Stop Piston (when you're done or to save resources)
+```powershell
+cd C:\Users\user\piston
+docker-compose stop
+```
+
+#### 3. Restart Piston (if something goes wrong)
+```powershell
+cd C:\Users\user\piston
+docker-compose restart api
+```
+
+#### 4. Check Piston Logs (for debugging)
+```powershell
+docker logs piston_api
+
+# Or follow logs in real-time
+docker logs -f piston_api
+```
+
+#### 5. Check Available Runtimes
+```powershell
+Invoke-WebRequest -Uri http://localhost:2000/api/v2/runtimes | Select-Object -ExpandProperty Content
+```
+
+#### 6. Install New Languages (if needed later)
+```powershell
+cd C:\Users\user\piston
+
+# Example: Install Rust
+node cli/index.js ppman install rust
+
+# Example: Install Java
+node cli/index.js ppman install java
+
+# List all available packages
+node cli/index.js ppman list
+```
+
+#### 7. Test Code Execution Manually
+```powershell
+# Test C++
+$body = @{
+    language = "cpp"
+    version = "*"
+    files = @(@{
+        name = "main.cpp"
+        content = "#include <iostream>`nint main() { std::cout << `"Test`"; return 0; }"
+    })
+} | ConvertTo-Json -Depth 10
+(Invoke-WebRequest -Uri "http://localhost:2000/api/v2/execute" -Method POST -Body $body -ContentType "application/json").Content
+
+# Test Python
+$body = @{
+    language = "python"
+    version = "*"
+    files = @(@{
+        content = "print('Test')"
+    })
+} | ConvertTo-Json -Depth 10
+(Invoke-WebRequest -Uri "http://localhost:2000/api/v2/execute" -Method POST -Body $body -ContentType "application/json").Content
+
+# Test JavaScript
+$body = @{
+    language = "javascript"
+    version = "*"
+    files = @(@{
+        content = "console.log('Test')"
+    })
+} | ConvertTo-Json -Depth 10
+(Invoke-WebRequest -Uri "http://localhost:2000/api/v2/execute" -Method POST -Body $body -ContentType "application/json").Content
+```
+
+### Backend `.env` Configuration
+Your `.env` file should have the Piston execution endpoint set:
+```env
+PISTON=http://localhost:2000/api/v2/execute
+```
+
+---
+
 ## ⚡ Setup & Development
 
 1. **Install Dependencies**:
@@ -147,4 +246,5 @@ Submissions are evaluated using the Piston API.
    ```bash
    npx nodemon src/index.js
    ```
+
 
