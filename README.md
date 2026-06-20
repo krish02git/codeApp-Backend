@@ -136,8 +136,6 @@ Submissions are evaluated using the Piston API.
 2. **Whitespace Normalization**: To prevent issues with line endings or formatting, the sandbox compares outputs by stripping all whitespaces before matching `actualOutput === expectedOutput`.
 3. **Sequential Execution**: Tests are run sequentially with a `250ms` delay between cases to safeguard against rate-limiting from the Piston server.
 
----
-
 ## ⚡ Setup & Development
 
 1. **Install Dependencies**:
@@ -149,3 +147,4 @@ Submissions are evaluated using the Piston API.
    ```bash
    npx nodemon src/index.js
    ```
+
