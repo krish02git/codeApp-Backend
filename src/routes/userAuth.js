@@ -2,7 +2,7 @@ const express = require("express");
 const authRouter = express.Router(); // Creates Route
 
 // Add those controllers
-const {register,login,logout,adminRegister,deleteProfile,getPfp} = require('../controllers/userAuthentication');
+const {register,login,logout,adminRegister,deleteProfile} = require('../controllers/userAuthentication');
 
 // Add middleware 
 const middleware = require("../middleware/userMiddleware");
@@ -23,7 +23,7 @@ authRouter.post('/admin/register', adminMiddlerware ,adminRegister);
 authRouter.delete('/deleteProfile',middleware ,deleteProfile);
 // check-auth : verify user exist by token
 authRouter.get('/check',middleware, (req,res)=>{
-    const reply = {firstName:req.result.firstName, emailId:req.result.emailId, _id:req.result._id};
+    const reply = {firstName:req.result.firstName, emailId:req.result.emailId, _id:req.result._id , role:req.result.role};
     res.status(200).json({
         user:reply,
         message:"Valid User."

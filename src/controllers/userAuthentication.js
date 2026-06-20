@@ -23,7 +23,7 @@ const register = async (req, res) => {
 
         // Jwt token created :- jwt key -> node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
         const token = jwt.sign({ _id: user._id, emailId: req.body.emailId, role:'user' }, process.env.JWT_SECRECT_KEY, { expiresIn: 60 * 60 }) // payload, SecretKey, Time
-        const reply = {firstName:user.firstName, emailId:user.emailId, _id:user._id};
+        const reply = {firstName:user.firstName, emailId:user.emailId, _id:user._id, role:user.role};
         res.cookie('token', token, {
             httpOnly: true,          // JS can't access (XSS protection)
             secure: true,            // HTTPS only (use false in local dev)
@@ -57,7 +57,7 @@ const login = async (req, res)=>{
         
         // JWT 
         const token = jwt.sign({_id:user._id, emailId:user.emailId,  role:user.role }, process.env.JWT_SECRECT_KEY, {expiresIn:60*60*1000});
-        const reply = {firstName:user.firstName, emailId:user.emailId, _id:user._id};
+        const reply = {firstName:user.firstName, emailId:user.emailId, _id:user._id, role:user.role};
         res.cookie("token", token);
         res.status(200).json({
             user:reply,

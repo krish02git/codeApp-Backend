@@ -1,7 +1,7 @@
 const Problem = require('../models/problem');
 const Submission = require('../models/submission');
 const User = require('../models/user');
-const { getLanguageById, submitBatch ,getFileName} = require('../utils/ProblemUtility');
+const { getLanguageById, submitBatch, getFileName } = require('../utils/ProblemUtility');
 
 const CreateProblem = async (req, res) => {
     const { title, description, difficulty, tags, visibleTestCases, hiddenTestCases, startCode, problemCreater, referenceSolution } = req.body;
@@ -15,7 +15,7 @@ const CreateProblem = async (req, res) => {
                 language: pistonLanguage,
                 version: '*',
                 files: [{
-                    name: getFileName(pistonLanguage), 
+                    name: getFileName(pistonLanguage),
                     content: initialCode
                 }],
                 stdin: testCase.input,
@@ -48,8 +48,12 @@ const CreateProblem = async (req, res) => {
             problemCreater: req.result._id
         });
 
-        res.status(201).send("problem saved successfully.");
-
+        res.status(201).json({
+            success: true,
+            message: "Problem saved successfully",
+            _id: newProblem._id,
+            problem: newProblem
+        });
     } catch (err) {
         res.status(500).json({
             success: false,
@@ -58,27 +62,27 @@ const CreateProblem = async (req, res) => {
     }
 };
 
-const UpdateProblem = async (req,res)=>{
-   const {id} =  req.params; //Dynamic Route
-   const { title, description, difficulty, tags, visibleTestCases, hiddenTestCases, startCode, problemCreater, referenceSolution } = req.body;
+const UpdateProblem = async (req, res) => {
+    const { id } = req.params; //Dynamic Route
+    const { title, description, difficulty, tags, visibleTestCases, hiddenTestCases, startCode, problemCreater, referenceSolution } = req.body;
 
-   try {
+    try {
         // id chec
-        if(!id){
+        if (!id) {
             return res.status(400).send("Missing Id field!");
         }
         const DsaProblem = await Problem.findById(id);
-        if(!id){
+        if (!id) {
             return res.status(400).send("Wrong Id!");
         }
         // Validate all reference solutions
         for (const { language, initialCode } of referenceSolution) {
-             const pistonLanguage = getLanguageById(language);
+            const pistonLanguage = getLanguageById(language);
             const submissions = visibleTestCases.map((testCase) => ({
                 language: pistonLanguage,
                 version: '*',
                 files: [{
-                    name: getFileName(pistonLanguage), 
+                    name: getFileName(pistonLanguage),
                     content: initialCode
                 }],
                 stdin: testCase.input,
@@ -108,88 +112,98 @@ const UpdateProblem = async (req,res)=>{
         // update in DB!
         const newProblem = await Problem.findByIdAndUpdate(id, {
             ...req.body
-        },{
-            runValidators:true, //Check all validation in models/Problem.js
-            new:true //new doc will be retured 
+        }, {
+            runValidators: true, //Check all validation in models/Problem.js
+            new: true //new doc will be retured 
+        });
+        res.status(200).json({
+            success: true,
+            message: "Problem updated successfully",
+            _id: newProblem._id
         });
 
-        res.status(200).send("problem saved successfully.");
-
-    }catch(err){
+    } catch (err) {
         res.status(500).send("Error : " + err.message);
-   }
-}
-
-const DeleteProblem = async (req,res) =>{
-   const {id} = req.params;
-   try{
-    if(!id) return res.status(400).send("Id Field Missing");
-    const deletedProblem = await Problem.findByIdAndDelete(id);
-    if(!deletedProblem){
-        return res.status(404).send("Problem is missing !");
     }
-    res.status(200).send("Deleted!");
-   }catch(err){
-        res.status(500).send("Error : " + err.message);
-   }
 }
 
-const getProblemById = async (req,res)=>{
-    const {id} = req.params;
-    try{
-        if(!id) return res.status(400).send("Id Field Missing");
-        const getProblem = await Problem.findById(id).select('_id title description difficulty tags visibleTestCases referenceSolution');// Not every field 
+const DeleteProblem = async (req, res) => {
+    const { id } = req.params;
+    try {
+        if (!id) return res.status(400).send("Id Field Missing");
+        const deletedProblem = await Problem.findByIdAndDelete(id);
+        if (!deletedProblem) {
+            return res.status(404).send("Problem is missing !");
+        }
+        res.status(200).send("Deleted!");
+    } catch (err) {
+        res.status(500).send("Error : " + err.message);
+    }
+}
+
+const getProblemById = async (req, res) => {
+    const { id } = req.params;
+    try {
+        if (!id) return res.status(400).send("Id Field Missing");
+        const getProblem = await Problem.findById(id).select('_id title description difficulty tags visibleTestCases startCode referenceSolution');// Not every field 
         // select('-don't select')
-        if(!getProblem){
+        if (!getProblem) {
             return res.status(404).send("Problem is missing !");
         }
         res.status(200).send(getProblem);
-    }catch(err){
+    } catch (err) {
         res.status(500).send("Error : " + err.message);
     }
 }
 
-const getAllProblem = async (req,res)=>{
+const getAllProblem = async (req, res) => {
 
-    try{
+    try {
         // Pagination -> page=2&limit=10 -> skip=(page-1)*limit -> await Problem.find().skip(10).limit(10)
         // Filter : difficulty 
         const getProblem = await Problem.find({}).select('_id title difficulty tags');// all problem in DB -> more time -> Pagination Limited problems
-        if(getProblem.length==0){
+        if (getProblem.length == 0) {
             return res.status(404).send("Problem is missing !");
         }
         res.status(200).send(getProblem);
-    }catch(err){
+    } catch (err) {
         res.status(500).send("Error : " + err.message);
     }
 }
 
-const SolvedAllProblemByUser= async (req,res)=>{
-    // when submit -> store : userId + problemId + code,language,time,memory,status->Err,complie,testcasePass,
-    // run -> no need to store , only submit!
-    try{
+const SolvedAllProblemByUser = async (req, res) => {
+    // when submit -> store : userId + problemId + code, language, time, memory, status
+    // run -> no need to store, only submit!
+    try {
         const userId = req.result._id;
+        const { problemId } = req.query;
+
+        // If called with problemId query, return current user's submissions for that problem.
+        if (problemId) {
+            const submissions = await Submission.find({ userId, problemId }).sort({ createdAt: -1 });
+            return res.status(200).json(submissions);
+        }
+
+        // Default: return solved problem summary
         const user = await User.findById(userId).populate("problemSolved").select("_id title difficulty tags");
         const count = user.problemSolved.length;
-        res.status(200).send("Total solved problem : " + count + "\n" + user.problemSolved);
-    }catch(err){
-        res.status(500).send("Error : "+ err.message);
+        return res.status(200).json({ count, solved: user.problemSolved });
+    } catch (err) {
+        res.status(500).send("Error : " + err.message);
     }
 }
 // populate : ref='' used in Schema !
 
-const submittedProblems = async (req,res)=>{
-    try{
+const submittedProblems = async (req, res) => {
+    try {
         const problemId = req.params.problemId;
         const userId = req.result._id;
-        const ans = await Submission.find({userId,problemId});
-        if(ans.length==0)
-            res.status(200).send("No submission.");
-        res.status(200).send(ans);
-    }catch(err){
-        res.status(500).send("Error : "+ err.message);
+        const ans = await Submission.find({ userId, problemId }).sort({ createdAt: -1 });
+        return res.status(200).json(ans);
+    } catch (err) {
+        res.status(500).send("Error : " + err.message);
     }
 }
 
 
-module.exports = { CreateProblem , submittedProblems,UpdateProblem, DeleteProblem,getProblemById,SolvedAllProblemByUser, getAllProblem};
+module.exports = { CreateProblem, submittedProblems, UpdateProblem, DeleteProblem, getProblemById, SolvedAllProblemByUser, getAllProblem };

@@ -13,11 +13,11 @@ problemRouter.get("/problemById/:id", userMiddleware, getProblemById);
 // Solved problem
 problemRouter.get("/problemSloved",userMiddleware, SolvedAllProblemByUser);
 // update problem
-problemRouter.put("/update/:id",adminMiddlerware, UpdateProblem); // admin --send all 
+problemRouter.put("/update/:id",adminMiddlerware, UpdateProblem); // admin 
 // Delete problem
 problemRouter.delete("/delete/:id",adminMiddlerware, DeleteProblem); // admin
-// History : submittedProblems
-problemRouter.delete("/submittedProblems/:problemId",userMiddleware, submittedProblems); // admin
+// History : submittedProblems (fetch submissions for current user/problem)
+problemRouter.get("/submittedProblems/:problemId", userMiddleware, submittedProblems);
 
 
 module.exports = problemRouter;
