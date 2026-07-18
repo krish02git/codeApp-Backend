@@ -23,20 +23,20 @@ const submitRouter = require("./routes/submit");
 const cors = require('cors');
 const aiRouter = require('./routes/aiChatting');
 app.use(cors({
-    origin:'http://localhost:5173', // * anyone can access.
-    credentials:true
+    origin: 'http://localhost:5173', // * anyone can access.
+    credentials: true
 }))
 
 
 app.use('/user', authRouter);
 app.use('/problem', problemRouter);
-app.use('/submission',submitRouter);
-app.use('/chat',aiRouter)
+app.use('/submission', submitRouter);
+app.use('/chat', aiRouter)
 
 
 
-const Connection = async ()=>{
-    try{
+const Connection = async () => {
+    try {
         //  await Promise.all([redisClient.connect(), main()]);
         // console.log("Connected to Redis & mongoose DB !");
         console.log("Connecting to Redis...");
@@ -50,10 +50,10 @@ const Connection = async ()=>{
         console.log("Connected to Redis & mongoose DB !");
 
 
-        app.listen(process.env.PORT, ()=>{
+        app.listen(process.env.PORT, () => {
             console.log("Port is listening  " + process.env.PORT);
         })
-    }catch(Err){
+    } catch (Err) {
         console.log("ERROR : " + Err.message);
     }
 }
